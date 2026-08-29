@@ -1,0 +1,292 @@
+/* ==========================================================================
+   Hero — the photograph is the page's first surface; the copy is set on it
+   ========================================================================== */
+
+.hero {
+  position: relative;
+}
+
+/* --- stage: photograph and copy share one full-screen frame -------------- */
+
+.hero__stage {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-top: calc(var(--nav-h) + clamp(24px, 4vw, 56px));
+  padding-bottom: clamp(36px, 6vw, 76px);
+  overflow: hidden;
+}
+
+/* Pinned to the first screen, not to the stage. Where the copy is tall enough to
+   grow the stage past the viewport — a landscape phone, a short window, a phone
+   in portrait — a backdrop covering the stage would scale the picture up with it:
+   cover then crops away the dark third the copy is set on, and in portrait it
+   pushes the subject down by however many lines the copy runs to. At the sizes
+   where the stage is exactly 100svh, which is most of them, this is the same box
+   as inset: 0. Below the picture's edge the copy carries on over the page ground,
+   which the bottom pass already fades into. */
+.hero__backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  z-index: 0;
+}
+
+/* Y is held above centre rather than at it. Where the viewport is wider than
+   the picture's 16:9 (ultrawide, or any short window), cover crops vertically —
+   at 50% that crop reaches the top of the head, which sits only 12.8% down. */
+.hero__backdrop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 34%;
+}
+
+/* Two gradients rather than a flat overlay. The picture's own left third is
+   already near-black, so the horizontal pass only has to guarantee a floor for
+   the widths that crop that third away; the vertical pass seats the bottom edge
+   into the strip below instead of ending on a hard line. The 2px overshoot covers
+   the img's own antialiased last row: at a fractional svh the replaced element and
+   the span round differently, and one leaked device pixel of a lit shoulder reads
+   as a hairline across the seam. */
+.hero__scrim {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100svh + 2px);
+  background:
+    linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      rgb(8 8 10 / 90%) 24%,
+      rgb(8 8 10 / 55%) 46%,
+      rgb(8 8 10 / 12%) 64%,
+      transparent 76%
+    ),
+    linear-gradient(0deg, rgb(8 8 10 / 62%) 0%, rgb(8 8 10 / 12%) 18%, transparent 34%);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- copy --------------------------------------------------------------- */
+
+/* Capped so the measure never runs under the subject, and so the hairline over
+   "Currently" stops in the dark half of the picture. */
+.hero__copy {
+  max-width: min(100%, 34rem);
+}
+
+.hero__name {
+  display: grid;
+  font-size: clamp(2.75rem, 8.4vw, 7rem);
+}
+
+.hero__name span {
+  display: block;
+}
+
+/* Surname a step back in the hierarchy: the eye reads the shape, not two
+   competing words. */
+.hero__name span:last-child {
+  color: var(--text-dim);
+}
+
+.hero__statement {
+  max-width: 34ch;
+  margin-top: var(--sp-6);
+  padding-left: var(--sp-5);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: var(--tr-tight);
+  border-left: 2px solid var(--accent);
+}
+
+.hero__lead {
+  max-width: 48ch;
+  margin-top: var(--sp-5);
+  font-size: var(--fs-lead);
+  color: var(--text-dim);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-7);
+}
+
+.hero__now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  align-items: baseline;
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  border-top: 1px solid var(--line-strong);
+}
+
+/* --- stack strip -------------------------------------------------------- */
+
+.hero__strip {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-raise);
+}
+
+.hero__strip-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  padding-block: var(--sp-3);
+}
+
+/* Spacing separates these, not glyphs. A '·' floated into the flex gap dangles
+   at the end of any row the list wraps onto — and with six items it wraps well
+   above mobile. Mono type at this letter-spacing reads as a list on its own. */
+.hero__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--text-mute);
+  letter-spacing: 0.04em;
+}
+
+.hero__cue {
+  display: inline-flex;
+  gap: var(--sp-2);
+  align-items: center;
+  color: var(--text-mute);
+  transition: color var(--t-ui) var(--ease);
+}
+
+.hero__cue:hover {
+  color: var(--accent);
+}
+
+.hero__cue svg {
+  animation: cue 2.6s var(--ease) infinite;
+}
+
+@keyframes cue {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* --- responsive --------------------------------------------------------- */
+
+/* The horizontal read only works while the crop keeps some of the picture's own
+   dark left third. For a frame narrower than the picture's 16:9, cover fills the
+   height, so the dark width that survives is H × (aspect − 0.927) — zero at an
+   aspect of about 0.93 and only ~250px by 1.25, whichever the height. Below that
+   the picture is re-read vertically instead: the face keeps the top of the frame,
+   the copy sits on a scrim that runs up from the bottom edge, and nothing is set
+   across the features. Phones are the common case; a portrait tablet is the same
+   problem at a larger size. */
+@media (width < 760px), (aspect-ratio < 5/4) {
+  .hero__stage {
+    align-content: end;
+    padding-top: calc(var(--nav-h) + 28svh);
+  }
+
+  /* 74%, not 100%: the head spans 58–80% of the picture's width, so holding the
+     right edge would cut it in half at these crops. This lands its centre near
+     the middle of the visible slice from 320px through portrait-tablet widths. */
+  .hero__backdrop-img {
+    object-position: 74% 50%;
+  }
+
+  .hero__scrim {
+    background:
+      linear-gradient(
+        0deg,
+        var(--bg) 6%,
+        rgb(8 8 10 / 94%) 30%,
+        rgb(8 8 10 / 62%) 52%,
+        rgb(8 8 10 / 18%) 76%,
+        transparent 92%
+      ),
+      linear-gradient(90deg, rgb(8 8 10 / 40%) 0%, transparent 62%);
+  }
+
+  .hero__statement {
+    max-width: 30ch;
+  }
+}
+
+/* Below an aspect of 3/4 the crop is all head. Cover fits the height, so the
+   slice on show is only W × 941 / H of the original's width — 435px of 1672 at
+   390×844 — and the head takes 370 of them: there is no dark left third left to
+   set the copy on. So the copy is set on the picture's own dark lower half
+   instead, and the bottom pass is retuned to meet it.
+
+   Sampling the photograph by row across the head, its 98th-percentile relative
+   luminance peaks at 0.52 around 44% of the height and collapses to 0.006 below
+   72% — the shirt and the unlit ground. So from just under half-height down, a
+   pass that reaches 0.72 alpha by 50% and the floor by 16% carries the dim type
+   past 4.5:1 (0.54 needed at 48%, 0.67 supplied) while leaving the eye line above
+   it the same ~0.3 wash it has on a tablet. The copy starts at 48svh to sit in
+   that window. One crop of the one photograph, darkened from the bottom up:
+   nothing added, nothing composited over the subject. */
+@media (aspect-ratio < 3/4) {
+  .hero__stage {
+    padding-top: 48svh;
+  }
+
+  .hero__scrim {
+    background:
+      linear-gradient(
+        0deg,
+        var(--bg) 16%,
+        rgb(8 8 10 / 93%) 34%,
+        rgb(8 8 10 / 72%) 50%,
+        rgb(8 8 10 / 30%) 66%,
+        transparent 82%
+      ),
+      linear-gradient(90deg, rgb(8 8 10 / 34%) 0%, transparent 70%);
+  }
+
+  /* Tightened so the run below the jaw is shorter — less of the copy falls past
+     the picture's bottom edge onto the page ground. */
+  .hero__statement,
+  .hero__lead {
+    margin-top: var(--sp-4);
+  }
+
+  .hero__actions,
+  .hero__now {
+    margin-top: var(--sp-5);
+  }
+
+  .hero__now {
+    padding-top: var(--sp-3);
+  }
+}
+
+@media (width >= 1100px) {
+  .hero__copy {
+    max-width: min(100%, 40rem);
+  }
+
+  .hero__statement {
+    max-width: 38ch;
+  }
+}

@@ -1,0 +1,234 @@
+/* ==========================================================================
+   Shared UI atoms — labels, section headers, buttons, chips, cards, links
+   ========================================================================== */
+
+/* --- monospace metadata label ----------------------------------------- */
+
+.label {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: var(--tr-label);
+  color: var(--text-mute);
+  text-transform: uppercase;
+}
+
+.label--accent {
+  color: var(--accent);
+}
+
+/* --- section header ---------------------------------------------------- */
+
+.sec-head {
+  display: grid;
+  gap: var(--sp-5);
+  align-items: end;
+  margin-bottom: var(--sp-9);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+.sec-head__top {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: baseline;
+}
+
+.sec-head__num {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.sec-head__title {
+  max-width: 24ch;
+}
+
+.sec-head__lede {
+  max-width: 58ch;
+  font-size: var(--fs-lead);
+  color: var(--text-dim);
+}
+
+@media (width >= 900px) {
+  .sec-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: var(--sp-9);
+  }
+
+  .sec-head__lede {
+    padding-bottom: var(--sp-1);
+  }
+}
+
+/* --- buttons ----------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  gap: var(--sp-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 var(--sp-6);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  transition:
+    background var(--t-ui) var(--ease),
+    border-color var(--t-ui) var(--ease),
+    color var(--t-ui) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  color: #08080a;
+  background: var(--accent);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hi);
+}
+
+.btn--ghost {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-softer);
+}
+
+.btn__arrow {
+  transition: transform var(--t-ui) var(--ease);
+}
+
+.btn:hover .btn__arrow {
+  transform: translate(2px, -2px);
+}
+
+/* --- icon button (social links) --------------------------------------- */
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text-dim);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  transition:
+    color var(--t-ui) var(--ease),
+    border-color var(--t-ui) var(--ease),
+    background var(--t-ui) var(--ease);
+}
+
+.icon-link:hover {
+  color: var(--accent);
+  background: var(--accent-softer);
+  border-color: var(--line-accent);
+}
+
+/* --- chips (technology tags) ------------------------------------------ */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip {
+  padding: 5px var(--sp-3);
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--text-dim);
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.chip--accent {
+  color: var(--accent);
+  background: var(--accent-softer);
+  border-color: var(--line-accent);
+}
+
+/* --- card -------------------------------------------------------------- */
+
+.card {
+  padding: var(--sp-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+
+.card__title {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-h4);
+}
+
+.card__body {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+/* --- inline text link -------------------------------------------------- */
+
+.tlink {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color var(--t-ui) var(--ease),
+    text-decoration-color var(--t-ui) var(--ease);
+}
+
+.tlink:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* --- external link with arrow ----------------------------------------- */
+
+.xlink {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  transition: color var(--t-ui) var(--ease);
+}
+
+.xlink:hover {
+  color: var(--accent);
+}
+
+.xlink svg {
+  transition: transform var(--t-ui) var(--ease);
+}
+
+.xlink:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* --- key term emphasis inside prose ---------------------------------- */
+
+.term {
+  color: var(--text);
+  font-weight: 500;
+}

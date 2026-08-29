@@ -1,0 +1,749 @@
+/* ==========================================================================
+   Diagrams & disclosure — tabs, flows, the request path, case-study schematics,
+   the layer explorer and the security layers.
+
+   Everything here is HTML and CSS grid rather than SVG, for one reason: a fixed
+   viewBox cannot reflow. These reflow to a single column, keep their text
+   selectable and readable by a screen reader, and scale with the type.
+   ========================================================================== */
+
+/* --- shared caption ----------------------------------------------------- */
+
+.dgm__caption {
+  max-width: 52ch;
+  margin-top: var(--sp-4);
+  font-size: var(--fs-xs);
+  color: var(--text-mute);
+  line-height: 1.55;
+}
+
+/* --- tabs --------------------------------------------------------------- */
+
+.tabs {
+  margin-top: var(--sp-2);
+}
+
+.tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs__tab {
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: -1px;
+  font-size: var(--fs-sm);
+  color: var(--text-mute);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition:
+    color var(--t-ui) var(--ease),
+    border-color var(--t-ui) var(--ease);
+}
+
+.tabs__tab:hover {
+  color: var(--text);
+}
+
+.tabs__tab[aria-selected='true'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tabs__panel {
+  padding-top: var(--sp-6);
+}
+
+/* --- term / detail lists ------------------------------------------------ */
+
+.deflist {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.deflist__row {
+  display: grid;
+  gap: 5px;
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--line);
+}
+
+.deflist__term {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.deflist__detail {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+@media (width >= 760px) {
+  .deflist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5) var(--sp-7);
+  }
+}
+
+/* --- linear flow -------------------------------------------------------- */
+
+.flow__track {
+  display: grid;
+  gap: var(--sp-5);
+  counter-reset: flow;
+}
+
+.flow__node {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: var(--sp-3) var(--sp-4);
+  counter-increment: flow;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.flow__node::before {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-4);
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  color: var(--text-mute);
+  content: counter(flow, decimal-leading-zero);
+}
+
+/* The connector between steps: a hairline in the gap, not a drawn arrow. */
+.flow__node:not(:last-child)::after {
+  position: absolute;
+  bottom: calc(-1 * var(--sp-5));
+  left: var(--sp-5);
+  width: 1px;
+  height: var(--sp-5);
+  content: '';
+  background: var(--line-accent);
+}
+
+.flow--steel .flow__node:not(:last-child)::after {
+  background: var(--steel-soft);
+}
+
+.flow__label {
+  padding-right: var(--sp-6);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.flow__meta {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--text-mute);
+}
+
+/* --- request path ------------------------------------------------------- */
+
+.rpath__track {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.rpath__main {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.rpath__idx {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--accent);
+}
+
+.rpath__label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.rpath__meta {
+  grid-column: 2;
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--text-mute);
+}
+
+/* Connector hangs off the step, not the row inside it, so a step that carries a
+   branch still joins the next one at the same x position. */
+.rpath__step {
+  position: relative;
+}
+
+.rpath__step:not(:last-child)::after {
+  position: absolute;
+  bottom: calc(-1 * var(--sp-4));
+  left: var(--sp-5);
+  width: 1px;
+  height: var(--sp-4);
+  content: '';
+  background: var(--line-accent);
+}
+
+.rpath__branch {
+  position: relative;
+  display: flex;
+  gap: var(--sp-1);
+  align-items: center;
+  margin-top: var(--sp-2);
+  margin-left: var(--sp-6);
+}
+
+.rpath__branch-line {
+  width: 16px;
+  height: 1px;
+  background: var(--steel-soft);
+}
+
+.rpath__branch-body {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-1);
+}
+
+.rpath__branch-label {
+  font-size: var(--fs-xs);
+  color: var(--steel);
+}
+
+/* --- case-study schematics ---------------------------------------------- */
+
+.dgm {
+  display: grid;
+  justify-items: stretch;
+}
+
+.dgm__row {
+  display: flex;
+  justify-content: center;
+}
+
+.dgm__pill {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-5);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-full);
+}
+
+.dgm__pill--edge {
+  border-color: var(--line-accent);
+}
+
+.dgm__pill--steel {
+  border-color: var(--steel-soft);
+}
+
+.dgm__pill-label {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.dgm__pill--steel .dgm__pill-label {
+  color: var(--steel);
+}
+
+.dgm__pill-meta,
+.dgm__leaf-meta,
+.dgm__gate-meta,
+.dgm__result-meta {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--text-mute);
+}
+
+/* Vertical connector between diagram bands. The --fan and --merge variants add
+   a horizontal bus whose width matches the centres of the outer columns, and
+   each leaf grows its own short stub up or down to meet it. */
+.dgm__drop {
+  justify-self: center;
+  width: 1px;
+  height: var(--sp-5);
+  background: var(--line-accent);
+}
+
+.dgm__drop--fan,
+.dgm__drop--merge {
+  position: relative;
+  justify-self: center;
+  width: var(--bus-w, 66.666%);
+  height: var(--sp-5);
+  background: none;
+}
+
+.dgm__drop--fan::before,
+.dgm__drop--merge::before {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  content: '';
+  background: var(--line-accent);
+}
+
+.dgm__drop--fan {
+  border-bottom: 1px solid var(--line-accent);
+}
+
+.dgm__drop--merge {
+  border-top: 1px solid var(--line-accent);
+}
+
+/* --- outbox: one transaction, three writes ------------------------------- */
+
+.dgm__box {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--accent-softer);
+  border: 1px solid var(--line-accent);
+  border-radius: var(--r-2);
+}
+
+.dgm__box-title {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.dgm__writes {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.dgm__write {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.dgm__write-name {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+
+.dgm__write-op,
+.dgm__box-note {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--text-mute);
+}
+
+.dgm__box-note {
+  justify-self: end;
+}
+
+/* --- three-up rows (effects out, requests in) ---------------------------- */
+
+/* Both rows meet a horizontal bus, so every cell grows its own stub towards it
+   rather than the bus trying to guess where the cells are. */
+.dgm__fan,
+.dgm__parallel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.dgm__fan {
+  margin-top: var(--sp-3);
+}
+
+.dgm__parallel {
+  margin-bottom: var(--sp-3);
+}
+
+.dgm__leaf {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-2);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.dgm__leaf-label {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+}
+
+.dgm__fan .dgm__leaf::before,
+.dgm__parallel .dgm__leaf::after {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: var(--sp-3);
+  content: '';
+  background: var(--line-accent);
+}
+
+.dgm__fan .dgm__leaf::before {
+  top: calc(-1 * var(--sp-3));
+}
+
+.dgm__parallel .dgm__leaf::after {
+  bottom: calc(-1 * var(--sp-3));
+}
+
+/* --- lock: the gate, then the commits it serialises ---------------------- */
+
+.dgm__gate {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  text-align: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-1);
+}
+
+.dgm__gate-label {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+.dgm__serial {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.dgm__serial-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--sp-2) var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.dgm__serial-idx {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--accent);
+}
+
+.dgm__serial-label {
+  font-size: var(--fs-xs);
+}
+
+.dgm__result {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  text-align: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+}
+
+.dgm__result-label {
+  font-size: var(--fs-xs);
+  font-weight: 550;
+}
+
+/* --- data access: two read paths above two stores ------------------------ */
+
+/* Here one bus does both jobs: its top edge collects the two read paths, its
+   bottom edge feeds the two stores. Same width, because both bands are 2-up. */
+.dgm--access .dgm__drop--merge {
+  --bus-w: 50%;
+
+  border-bottom: 1px solid var(--line-accent);
+}
+
+.dgm__split,
+.dgm__stores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.dgm__split {
+  margin-bottom: var(--sp-3);
+}
+
+.dgm__stores {
+  margin-top: var(--sp-3);
+}
+
+.dgm__column {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+.dgm__column--steel {
+  border-color: var(--steel-soft);
+}
+
+.dgm__column-title {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+
+.dgm__column--steel .dgm__column-title {
+  color: var(--steel);
+}
+
+.dgm__uses {
+  display: grid;
+  gap: 3px;
+  font-size: var(--fs-label);
+  color: var(--text-mute);
+}
+
+.dgm__store {
+  position: relative;
+  padding: var(--sp-3) var(--sp-2);
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  text-align: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+}
+
+.dgm__column::after,
+.dgm__store::before {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: var(--sp-3);
+  content: '';
+  background: var(--line-accent);
+}
+
+.dgm__column::after {
+  bottom: calc(-1 * var(--sp-3));
+}
+
+.dgm__store::before {
+  top: calc(-1 * var(--sp-3));
+}
+
+/* --- layer explorer ----------------------------------------------------- */
+
+.layers {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.layer {
+  border-bottom: 1px solid var(--line);
+}
+
+/* The heading exists for the outline; the button carries the appearance. */
+.layer__head {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.layer__btn {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) 16px;
+  gap: var(--sp-2) var(--sp-4);
+  align-items: baseline;
+  width: 100%;
+  padding-block: var(--sp-4);
+  text-align: left;
+}
+
+.layer__num {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--text-mute);
+  transition: color var(--t-ui) var(--ease);
+}
+
+.layer__name {
+  font-weight: 550;
+}
+
+.layer__summary {
+  grid-row: 2;
+  grid-column: 2;
+  max-width: 62ch;
+  font-size: var(--fs-sm);
+  color: var(--text-mute);
+}
+
+.layer__icon {
+  grid-row: 1;
+  grid-column: 3;
+  color: var(--text-mute);
+  transition: color var(--t-ui) var(--ease);
+}
+
+.layer__btn:hover .layer__num,
+.layer__btn:hover .layer__icon,
+.layer.is-open .layer__num,
+.layer.is-open .layer__icon {
+  color: var(--accent);
+}
+
+.layer.is-open .layer__name {
+  color: var(--text);
+}
+
+.layer__panel {
+  padding-bottom: var(--sp-5);
+  padding-left: calc(2ch + var(--sp-4));
+}
+
+.layer__points {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: 70ch;
+}
+
+.layer__points li {
+  position: relative;
+  padding-left: var(--sp-5);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+.layer__points li::before {
+  position: absolute;
+  top: 0.66em;
+  left: 0;
+  width: 10px;
+  height: 1px;
+  content: '';
+  background: var(--line-accent);
+}
+
+@media (width < 560px) {
+  .layer__panel {
+    padding-left: 0;
+  }
+}
+
+/* --- security layers ---------------------------------------------------- */
+
+.shield__list {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+/* --depth comes from the component: each layer steps in from the one guarding
+   it, so the nesting reads without concentric rings that would break narrow. */
+.shield__layer {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  margin-left: calc(var(--depth, 0) * clamp(4px, 1.1vw, 14px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--line-accent);
+  border-radius: 0 var(--r-1) var(--r-1) 0;
+}
+
+.shield__layer:last-child {
+  border-left-color: var(--accent);
+}
+
+.shield__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  align-items: baseline;
+}
+
+.shield__name {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.shield__mech {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  color: var(--accent);
+}
+
+.shield__detail {
+  max-width: 66ch;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* --- pill variant: the out-of-band worker -------------------------------- */
+
+/* Dashed, like the request-path branch: both mark work that happens beside the
+   request rather than inside it. */
+.dgm__pill--worker {
+  border-color: var(--line-accent);
+  border-style: dashed;
+}
+
+/* --- narrow screens ----------------------------------------------------- */
+
+/* Below 480px a three-up band would give each cell about 70px, which is not
+   enough for "transactional mail" — the words would push the page sideways.
+   The band becomes a list and the horizontal bus reverts to a plain drop. */
+@media (width < 480px) {
+  .dgm__fan,
+  .dgm__parallel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    margin: 0;
+  }
+
+  .dgm__fan .dgm__leaf::before,
+  .dgm__parallel .dgm__leaf::after {
+    display: none;
+  }
+
+  .dgm--outbox .dgm__drop--fan,
+  .dgm--lock .dgm__drop--merge {
+    width: 1px;
+    background: var(--line-accent);
+    border: 0;
+  }
+
+  .dgm--outbox .dgm__drop--fan::before,
+  .dgm--lock .dgm__drop--merge::before {
+    display: none;
+  }
+}
+
+
+
+
+
+
+
