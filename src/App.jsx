@@ -17,6 +17,7 @@ import { Work } from './sections/Work'
  *
  * Scroll progress is written to a CSS custom property rather than held in
  * state, so scrolling this page causes no React work at all.
+ * new push
  */
 export default function App() {
   useScrollProgressVar()

@@ -12,6 +12,10 @@ export default defineConfig({
     // no PostCSS pipeline to configure.
     postcss: {},
   },
+  server: {
+    host: true,
+    // port: 3000,
+  },
 
   build: {
     // The whole site is one page of static markup; the default 4 KB inline
