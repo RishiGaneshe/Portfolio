@@ -8,6 +8,147 @@
 export const projects = [
   {
     num: '01',
+    name: 'HRClouds — Multi-Tenant HRMS',
+    shortName: 'HRClouds',
+    focus: 'Multi-tenant modular monolith',
+    diagram: 'hrms',
+    links: [{ label: 'hrclouds.in', href: 'https://hrclouds.in', kind: 'live' }],
+    problem:
+      'An HRMS cannot treat payroll, attendance, leave, documents and billing as ' +
+      'isolated CRUD tables. A missed approval alters an attendance ledger; an ' +
+      'attendance lock gates a payroll run; a cancelled leave has to unwind comp-off ' +
+      'credits without extending expiry; and every query must stay strictly inside ' +
+      'one tenant’s boundary while platform staff operate on a separate control plane.',
+    challenge:
+      'Keep 12 domain modules, 700+ REST APIs and 136 Sequelize models coherent ' +
+      'inside one deployable service — with strong tenant and plane separation, atomic ' +
+      'payroll and billing workflows, and background delivery that never blocks HTTP writes.',
+    stack: [
+      'Node.js',
+      'Express.js',
+      'PostgreSQL',
+      'Sequelize',
+      'Redis',
+      'JWT',
+      'RBAC',
+      'WebAuthn',
+      'Razorpay',
+      'AWS EC2',
+      'AWS S3',
+      'AWS SES',
+      'Docker',
+      'Nginx',
+      'CI/CD',
+    ],
+    tabs: [
+      {
+        id: 'architecture',
+        label: 'Architecture',
+        items: [
+          {
+            term: 'Modular monolith',
+            detail:
+              'Node.js 22 and Express 5 API with 12 HTTP modules, 700+ REST endpoints, 136 models and 95 migrations on PostgreSQL.',
+          },
+          {
+            term: 'Dual-plane tenancy',
+            detail:
+              'Tenant rows are scoped by org_id; platform staff use org_id IS NULL memberships with separate priority checks.',
+          },
+          {
+            term: 'Core domains',
+            detail:
+              'Attendance, leave, India payroll (PF/ESI/PT/TDS, Form 16), tasks, monthly billing and 56 document types with 15 letters.',
+          },
+          {
+            term: 'Settings & inbox',
+            detail:
+              'Catalog-driven settings API (27 groups, 147 keys) with ETag OCC, plus a single-query badge endpoint across 16 categories.',
+          },
+        ],
+      },
+      {
+        id: 'decisions',
+        label: 'Engineering decisions',
+        items: [
+          {
+            term: 'Dual-mode outboxes',
+            detail:
+              'PostgreSQL outbox queues drained via FOR UPDATE SKIP LOCKED in either cron polling or post-commit instant mode.',
+          },
+          {
+            term: 'Database invariants',
+            detail:
+              'Advisory locks, row-level LOCK.UPDATE, partial unique indexes, CHECK constraints and a GiST exclusion rule against benefit overlaps.',
+          },
+          {
+            term: 'Snapshots & GST invoicing',
+            detail:
+              'Plans, invoices, policies and payslips freeze state at write time; monthly Razorpay billing issues gapless INV-/CN- GST invoices.',
+          },
+          {
+            term: 'Presigned S3 & remote PDFs',
+            detail:
+              'Purpose-scoped upload JWTs verify S3 objects via HEAD before commit; Lambda-rendered PDFs pass %PDF-…%%EOF checks before archiving.',
+          },
+        ],
+      },
+      {
+        id: 'reliability',
+        label: 'Reliability & security',
+        items: [
+          {
+            term: 'Auth & revocation',
+            detail:
+              'Argon2id hashing with dummy-hash timing defence, Google OAuth, Redis blacklists, user_revoked_at timestamps and purpose-claim rejection.',
+          },
+          {
+            term: 'Encryption & device trust',
+            detail:
+              'AES-256-GCM bank encryption outside default scopes, plus WebAuthn/SPKI punch proofs backed by single-use challenges.',
+          },
+          {
+            term: 'Webhook verification',
+            detail:
+              'Raw-body HMAC-SHA256 verification (timingSafeEqual), PII redaction and event deduplication prior to async billing settlement.',
+          },
+          {
+            term: 'Fail-closed diagnostics',
+            detail:
+              '15-minute read-only Redis support sessions audit every GET before serving; CI guards catalog-to-schema parity across 428 unit tests.',
+          },
+        ],
+      },
+      {
+        id: 'infrastructure',
+        label: 'Infrastructure',
+        items: [
+          {
+            term: 'Containers & sidecar',
+            detail:
+              'Non-root node:22-alpine under PM2 fork mode with a Redis 7 Alpine AOF sidecar and /health/{live,ready} probes.',
+          },
+          {
+            term: 'AWS & edge',
+            detail:
+              'EC2 behind Nginx and Certbot TLS (20r/s rate limit), integrated with S3, SES (RFC 8058), FCM/Web Push and CloudWatch Logs.',
+          },
+          {
+            term: 'CI/CD & backups',
+            detail:
+              'GitHub Actions gates deploys on unit tests; production runs pre-migration pg_dump backups (14-dump retention) before migrating.',
+          },
+          {
+            term: 'Scheduled jobs',
+            detail:
+              '31 Asia/Kolkata node-cron jobs and 1 instant-dispatch module handle accruals, auto clock-out, payroll, PDFs and webhook draining.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    num: '02',
     name: 'Business-Agnostic E-Commerce Backend',
     shortName: 'E-Commerce Backend',
     focus: 'Transactional correctness & reliable events',
@@ -136,7 +277,103 @@ export const projects = [
     ],
   },
   {
-    num: '02',
+    num: '03',
+    name: 'DocMind — RAG Document Intelligence',
+    shortName: 'DocMind',
+    focus: 'Retrieval-augmented generation',
+    diagram: 'rag',
+    links: [
+      {
+        label: 'rag.docmind.codewithrishi.fun',
+        href: 'https://rag.docmind.codewithrishi.fun/',
+        kind: 'live',
+      },
+    ],
+    problem:
+      'A document you cannot query is just storage. DocMind is a Retrieval-Augmented ' +
+      'Generation backend that turns an uploaded PDF into something answerable — ' +
+      'parsed, chunked, embedded, and retrievable by meaning rather than by keyword.',
+    challenge:
+      'Treat retrieval as a data pipeline: chunk text without severing the meaning ' +
+      'that straddles a boundary, generate embeddings locally, and query a vector ' +
+      'store by similarity instead of by string match.',
+    stack: [
+      'Node.js',
+      'Express.js',
+      'Ollama',
+      'nomic-embed-text',
+      'Pinecone',
+      'Vector search',
+      'PDF parsing',
+    ],
+    tabs: [
+      {
+        id: 'architecture',
+        label: 'Architecture',
+        items: [
+          {
+            term: 'Pipeline owner',
+            detail:
+              'A Node.js and Express service owns every stage: parse, chunk, embed, store, retrieve.',
+          },
+          {
+            term: 'Embedding model',
+            detail:
+              'Ollama runs nomic-embed-text locally, so vectorisation happens inside the system rather than at a third-party endpoint.',
+          },
+          {
+            term: 'Vector store',
+            detail:
+              'Pinecone holds the 768-dimensional vectors and serves the similarity queries.',
+          },
+        ],
+      },
+      {
+        id: 'decisions',
+        label: 'Engineering decisions',
+        items: [
+          {
+            term: 'Overlapping chunking',
+            detail:
+              'Chunks overlap deliberately, so a sentence whose meaning spans a boundary is still retrievable from at least one of them.',
+          },
+          {
+            term: '768-dimensional embeddings',
+            detail:
+              'nomic-embed-text produces the vectors; dimensionality is a property of the model, and the index is built to match it.',
+          },
+          {
+            term: 'Cosine similarity search',
+            detail:
+              'Retrieval ranks by cosine similarity and passes the top matches forward as context.',
+          },
+          {
+            term: 'Parsing is the quality lever',
+            detail:
+              'PDF extraction and normalisation happen before anything is embedded, because retrieval can only be as good as the text it indexed.',
+          },
+        ],
+      },
+      {
+        id: 'retrieval',
+        label: 'Retrieval quality',
+        items: [
+          {
+            term: 'Semantic over lexical',
+            detail:
+              'Questions are matched by meaning, so a query does not have to reuse the document’s vocabulary to find the right passage.',
+          },
+          {
+            term: 'Grounded answers',
+            detail:
+              'The model answers from retrieved context rather than from memory, which keeps responses anchored to the source document.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    num: '04',
     name: 'MealEx — Real-Time Food Ordering Platform',
     shortName: 'MealEx',
     focus: 'Concurrency & real-time state',
@@ -264,102 +501,6 @@ export const projects = [
       },
     ],
   },
-  {
-    num: '03',
-    name: 'DocMind — RAG Document Intelligence',
-    shortName: 'DocMind',
-    focus: 'Retrieval-augmented generation',
-    diagram: 'rag',
-    links: [
-      {
-        label: 'rag.docmind.codewithrishi.fun',
-        href: 'https://rag.docmind.codewithrishi.fun/',
-        kind: 'live',
-      },
-    ],
-    problem:
-      'A document you cannot query is just storage. DocMind is a Retrieval-Augmented ' +
-      'Generation backend that turns an uploaded PDF into something answerable — ' +
-      'parsed, chunked, embedded, and retrievable by meaning rather than by keyword.',
-    challenge:
-      'Treat retrieval as a data pipeline: chunk text without severing the meaning ' +
-      'that straddles a boundary, generate embeddings locally, and query a vector ' +
-      'store by similarity instead of by string match.',
-    stack: [
-      'Node.js',
-      'Express.js',
-      'Ollama',
-      'nomic-embed-text',
-      'Pinecone',
-      'Vector search',
-      'PDF parsing',
-    ],
-    tabs: [
-      {
-        id: 'architecture',
-        label: 'Architecture',
-        items: [
-          {
-            term: 'Pipeline owner',
-            detail:
-              'A Node.js and Express service owns every stage: parse, chunk, embed, store, retrieve.',
-          },
-          {
-            term: 'Embedding model',
-            detail:
-              'Ollama runs nomic-embed-text locally, so vectorisation happens inside the system rather than at a third-party endpoint.',
-          },
-          {
-            term: 'Vector store',
-            detail:
-              'Pinecone holds the 768-dimensional vectors and serves the similarity queries.',
-          },
-        ],
-      },
-      {
-        id: 'decisions',
-        label: 'Engineering decisions',
-        items: [
-          {
-            term: 'Overlapping chunking',
-            detail:
-              'Chunks overlap deliberately, so a sentence whose meaning spans a boundary is still retrievable from at least one of them.',
-          },
-          {
-            term: '768-dimensional embeddings',
-            detail:
-              'nomic-embed-text produces the vectors; dimensionality is a property of the model, and the index is built to match it.',
-          },
-          {
-            term: 'Cosine similarity search',
-            detail:
-              'Retrieval ranks by cosine similarity and passes the top matches forward as context.',
-          },
-          {
-            term: 'Parsing is the quality lever',
-            detail:
-              'PDF extraction and normalisation happen before anything is embedded, because retrieval can only be as good as the text it indexed.',
-          },
-        ],
-      },
-      {
-        id: 'retrieval',
-        label: 'Retrieval quality',
-        items: [
-          {
-            term: 'Semantic over lexical',
-            detail:
-              'Questions are matched by meaning, so a query does not have to reuse the document’s vocabulary to find the right passage.',
-          },
-          {
-            term: 'Grounded answers',
-            detail:
-              'The model answers from retrieved context rather than from memory, which keeps responses anchored to the source document.',
-          },
-        ],
-      },
-    ],
-  },
 ]
 
 /**
@@ -419,3 +560,31 @@ export const ragPipeline = [
   { label: 'Cosine top-k', meta: 'semantic match' },
   { label: 'Grounded answer', meta: 'retrieved context' },
 ]
+
+/** HRClouds: modular monolith over dual stores, draining outboxes asynchronously. */
+export const hrmsDiagram = {
+  edge: { label: 'POST /api/v1/*', meta: 'JWT · RBAC · plane gate' },
+  core: {
+    label: 'HRClouds modular monolith · Express 5',
+    rows: [
+      { label: 'Identity & Org', meta: 'auth · org · platform' },
+      { label: 'Workforce', meta: 'attendance · leave · task' },
+      { label: 'Payroll & Docs', meta: 'statutory · letters · PDF' },
+      { label: 'SaaS & Alerts', meta: 'billing · settings · inbox' },
+    ],
+    note: '12 modules · 700+ APIs · 136 models',
+  },
+  stores: [
+    { label: 'PostgreSQL', meta: '136 models' },
+    { label: 'Redis 7', meta: 'cache · state' },
+  ],
+  drain: { label: 'Outbox & 31 crons', meta: 'SKIP LOCKED · instant mode' },
+  effects: [
+    { label: 'AWS S3', meta: 'presigned files' },
+    { label: 'AWS SES', meta: 'email & bulk' },
+    { label: 'Razorpay', meta: 'billing & GST' },
+  ],
+  note:
+    'Tenant isolation, domain transactions and asynchronous outbox draining share one ' +
+    'modular Express 5 monolith — keeping state atomic while slow delivery runs out of band.',
+}

@@ -16,7 +16,7 @@ export const clusters = [
     id: 'databases',
     name: 'Databases',
     items: ['PostgreSQL', 'MongoDB', 'Sequelize ORM', 'Schema design'],
-    where: 'Relational work at HR Vista and in all three projects; both paradigms at Compunic.',
+    where: 'Relational work at HR Vista and in all four case studies; both paradigms at Compunic.',
   },
   {
     id: 'dataaccess',

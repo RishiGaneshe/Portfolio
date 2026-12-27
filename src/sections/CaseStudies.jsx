@@ -5,12 +5,14 @@ import { SectionHeader } from '../components/SectionHeader'
 import { Tabs } from '../components/Tabs'
 import { ConcurrencyLock } from '../components/diagrams/ConcurrencyLock'
 import { Flow } from '../components/diagrams/Flow'
+import { ModularMonolith } from '../components/diagrams/ModularMonolith'
 import { TransactionOutbox } from '../components/diagrams/TransactionOutbox'
 import { ArrowUpRight } from '../components/icons'
 
 function CaseDiagram({ kind }) {
   if (kind === 'outbox') return <TransactionOutbox />
   if (kind === 'lock') return <ConcurrencyLock />
+  if (kind === 'hrms') return <ModularMonolith />
   if (kind === 'rag') {
     return (
       <Flow
@@ -30,7 +32,7 @@ export function CaseStudies() {
         <SectionHeader
           num="03"
           kicker="Case studies"
-          title="Three systems, and the decisions inside them"
+          title="Four systems, and the decisions inside them"
           titleId="case-studies-title"
           lede="Problem, constraint, architecture, and the failure each design exists to prevent. Open a tab for the detail an interviewer would ask for."
         />

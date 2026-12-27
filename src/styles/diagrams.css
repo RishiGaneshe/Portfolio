@@ -710,6 +710,36 @@
   border-style: dashed;
 }
 
+/* --- hrms: modular monolith over two stores and async workers ----------- */
+
+.dgm--hrms .dgm__write {
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.dgm--hrms .dgm__drop--half {
+  --bus-w: 50%;
+}
+
+.dgm--hrms .dgm__stores {
+  margin-bottom: var(--sp-3);
+}
+
+.dgm--hrms .dgm__store {
+  display: grid;
+  gap: 2px;
+}
+
+.dgm--hrms .dgm__store::after {
+  position: absolute;
+  bottom: calc(-1 * var(--sp-3));
+  left: 50%;
+  width: 1px;
+  height: var(--sp-3);
+  content: '';
+  background: var(--line-accent);
+}
+
 /* --- narrow screens ----------------------------------------------------- */
 
 /* Below 480px a three-up band would give each cell about 70px, which is not
@@ -729,14 +759,16 @@
   }
 
   .dgm--outbox .dgm__drop--fan,
-  .dgm--lock .dgm__drop--merge {
+  .dgm--lock .dgm__drop--merge,
+  .dgm--hrms .dgm__drop--fan:not(.dgm__drop--half) {
     width: 1px;
     background: var(--line-accent);
     border: 0;
   }
 
   .dgm--outbox .dgm__drop--fan::before,
-  .dgm--lock .dgm__drop--merge::before {
+  .dgm--lock .dgm__drop--merge::before,
+  .dgm--hrms .dgm__drop--fan:not(.dgm__drop--half)::before {
     display: none;
   }
 }
